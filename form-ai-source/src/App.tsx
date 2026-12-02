@@ -212,11 +212,11 @@ export default function App() {
                 <Icon name="arrow" />
               </span>
             </button>
-            <a href="#technique" className="flex items-center gap-3 text-sm font-semibold text-white/75 hover:text-white">
+            <a href="#pull-up-animation" className="flex items-center gap-3 text-sm font-semibold text-white/75 hover:text-white">
               <span className="grid size-10 place-items-center rounded-full border border-white/20">
                 <Icon name="play" className="size-4" />
               </span>
-              See the 4-step form
+              Watch pull-up animation
             </a>
           </div>
         </div>
@@ -281,6 +281,11 @@ export default function App() {
           </p>
         </div>
 
+        <section id="pull-up-animation" aria-labelledby="pull-up-animation-title" className="mt-6 scroll-mt-6 rounded-3xl border border-[#c9ff4a]/30 bg-[#131414] p-5">
+          <h3 id="pull-up-animation-title" className="font-display text-3xl text-[#c9ff4a]">Strict pull-up animation</h3>
+          <MovementGuide movement="strict" />
+        </section>
+
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-white/10 md:grid-cols-2 lg:grid-cols-4">
           {formSteps.map((step) => (
             <article key={step.number} className="group bg-[#131414] p-7 transition hover:bg-[#191a1a]">
@@ -306,11 +311,6 @@ export default function App() {
             </article>
           ))}
         </div>
-
-        <details className="mt-6 rounded-3xl border border-white/10 bg-[#131414] p-5">
-          <summary className="cursor-pointer font-bold text-[#c9ff4a]">See an animated strict pull-up</summary>
-          <MovementGuide movement="strict" />
-        </details>
 
         <div className="mt-6 grid overflow-hidden rounded-3xl border border-white/10 bg-[#131414] lg:grid-cols-[1.5fr_.5fr]">
           <div className="relative aspect-video min-h-72 bg-black">
@@ -477,7 +477,7 @@ export default function App() {
                           {movementGuides[movement].title}
                           <span className="text-white/75">{dose}</span>
                         </p>
-                        <details className="mt-2">
+                        <details className="mt-2" open={index === 0}>
                           <summary className="cursor-pointer font-semibold text-[#c9ff4a]">Show movement</summary>
                           <MovementGuide movement={movement} />
                         </details>
