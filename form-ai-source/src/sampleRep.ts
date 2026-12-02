@@ -46,7 +46,9 @@ export function advanceRep(stage: Stage, pose: Pose): Stage {
 export function analyzeSample(time: number) {
   let stage: Stage = "Waiting for hang";
   let reps = 0;
-  for (let frame = 0; frame <= Math.floor(Math.min(time, 4.05) * 30); frame++) {
+  // Media playback can round a seek timestamp down to the previous microsecond.
+  const lastFrame = Math.floor(Math.min(time + 0.000001, 4.05) * 30);
+  for (let frame = 0; frame <= lastFrame; frame++) {
     const next = advanceRep(stage, poseAt(frame / 30));
     if (next === "Rep complete" && stage !== next) reps++;
     stage = next;
