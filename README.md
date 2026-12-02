@@ -1,21 +1,33 @@
-# AI-Powered Pull-Up Training
+# FORM//AI
+MGIS 130 pull-up training class project. React 19, TypeScript, Vite 8, Tailwind CSS 4.
 
-A simple, mobile-friendly web app that helps fitness beginners at home and at the gym find their exact starting pull-up progression.
+[Open FORM//AI](https://prameshx47.github.io/mgis130-pullup/)
 
-**Live App:** https://prameshx47.github.io/mgis130-pullup/  
-**Repository:** https://github.com/Prameshx47/mgis130-pullup
+## Run locally
+Install Node.js 22.12 or newer, then open a terminal in `form-ai-source/`:
 
-## How to Use It
-1. Open the live app on your phone or laptop.
-2. Answer **"How many pull-ups can you do right now?"** by selecting **0**, **1–3**, or **4+**.
-3. View your recommended starting exercise and follow the short form instruction:
-   - **0 pull-ups:** *Foot-assisted pull-up*
-   - **1–3 pull-ups:** *Single pull-ups*
-   - **4+ pull-ups:** *Pull-ups with a slow lowering phase*
-4. Click **Choose a different number** at any time to return to the question.
+```sh
+npm install --global pnpm
+pnpm install
+pnpm dev
+```
+Open the local URL printed by Vite. Do not open index.html directly.
 
-## Project Structure
-- `index.html` — Main web page containing the starting-level question, choice buttons, result card, and reset button.
-- `style.css` — Mobile-first styles, colors, card spacing, and responsive button layout.
-- `script.js` — Application logic organized into exercise data, recommendation rules, display updates, and startup event listeners.
-- `HANDOFF.md` — Project status, architecture notes, testing checklist, and next steps.
+## Check and build
+```sh
+pnpm build
+pnpm preview
+```
+## GitHub Pages
+
+Build from `form-ai-source/`. Copy the generated `dist/` contents to `form-ai/`. Use the generated HTML at the repository root too, changing its asset paths from `./assets/` to `./form-ai/assets/`. GitHub Pages publishes the repository root from `main`. Both URLs share the same compiled assets.
+
+## Prototype limitations
+The coach selects predefined level-based plans; it is not connected to a live AI service. The live scan and form score are illustrative. Workout checkmarks are held in memory and reset on refresh. The Gate 2 section describes planned features, not all implemented functionality. Photos, fonts, and the YouTube video require internet access. No database, authentication, or server-side persistence is included.
+
+## Team
+Dylan Barbin — content
+Mallory LaDream — UX/visuals
+Jonah Jahnke — AI feedback
+Pramesh Karmacharya — development
+Sarah Walton — testing/coordination
