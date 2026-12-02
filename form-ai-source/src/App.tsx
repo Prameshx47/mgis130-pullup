@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MovementGuide, movementGuides, type Movement } from "./MovementGuide";
 
 type IconName =
   | "arrow"
@@ -52,10 +53,10 @@ function Icon({ name, className = "size-5" }: { name: IconName; className?: stri
   );
 }
 
-const levels = [
-  { label: "Beginner", short: "0", plan: ["3 × 8 scapular pulls", "3 × 20 sec active hangs", "3 × 5 slow negatives"] },
-  { label: "Intermediate", short: "1–3", plan: ["5 × 1 controlled pull-up", "3 × 5 slow negatives", "3 × 10 hollow rocks"] },
-  { label: "Advanced", short: "4+", plan: ["4 sets at 60% max", "3 × 4 paused pull-ups", "3 × 8 chest-to-bar rows"] },
+const levels: { label: string; short: string; plan: { movement: Movement; dose: string }[] }[] = [
+  { label: "Beginner", short: "0", plan: [{ movement: "scapular", dose: "3 × 8" }, { movement: "hangs", dose: "3 × 20 sec" }, { movement: "negatives", dose: "3 × 5" }] },
+  { label: "Intermediate", short: "1–3", plan: [{ movement: "strict", dose: "5 × 1" }, { movement: "negatives", dose: "3 × 5" }, { movement: "hollow", dose: "3 × 10" }] },
+  { label: "Advanced", short: "4+", plan: [{ movement: "strict", dose: "4 sets at 60% max" }, { movement: "paused", dose: "3 × 4" }, { movement: "rows", dose: "3 × 8" }] },
 ];
 
 const formSteps = [
@@ -306,6 +307,11 @@ export default function App() {
           ))}
         </div>
 
+        <details className="mt-6 rounded-3xl border border-white/10 bg-[#131414] p-5">
+          <summary className="cursor-pointer font-bold text-[#c9ff4a]">See an animated strict pull-up</summary>
+          <MovementGuide movement="strict" />
+        </details>
+
         <div className="mt-6 grid overflow-hidden rounded-3xl border border-white/10 bg-[#131414] lg:grid-cols-[1.5fr_.5fr]">
           <div className="relative aspect-video min-h-72 bg-black">
             <iframe
@@ -464,10 +470,17 @@ export default function App() {
                 <div className="mt-6 rounded-2xl border border-[#c9ff4a]/30 bg-[#c9ff4a]/8 p-5">
                   <p className="text-xs font-bold uppercase tracking-[.16em] text-[#c9ff4a]">{selectedLevel.label} workout</p>
                   <ol className="mt-4 space-y-3">
-                    {selectedLevel.plan.map((exercise, index) => (
-                      <li key={exercise} className="flex items-center gap-3 rounded-xl bg-white/5 p-3 text-sm">
-                        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white/60">{index + 1}</span>
-                        {exercise}
+                    {selectedLevel.plan.map(({ movement, dose }, index) => (
+                      <li key={`${selectedLevel.short}-${movement}`} className="rounded-xl bg-white/5 p-3 text-sm">
+                        <p className="flex flex-wrap items-center gap-2 font-semibold">
+                          <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white/75">{index + 1}</span>
+                          {movementGuides[movement].title}
+                          <span className="text-white/75">{dose}</span>
+                        </p>
+                        <details className="mt-2">
+                          <summary className="cursor-pointer font-semibold text-[#c9ff4a]">Show movement</summary>
+                          <MovementGuide movement={movement} />
+                        </details>
                       </li>
                     ))}
                   </ol>
