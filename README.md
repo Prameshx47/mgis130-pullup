@@ -26,11 +26,11 @@ pnpm preview
 ```
 ## GitHub Pages
 
-Build from `form-ai-source/`. Copy the generated `dist/` contents to `form-ai/`. Use the generated HTML at the repository root too, changing its asset paths from `./assets/` to `./form-ai/assets/`. GitHub Pages publishes the repository root from `main`. Both URLs share the same compiled assets. Copy `dist/pull-up-sample.mp4` to the repository root as well so the video works at both URLs.
+Build from `form-ai-source/`. Copy the generated `dist/` contents to `form-ai/`. Use the generated HTML at the repository root too, changing its asset paths from `./assets/` to `./form-ai/assets/`. GitHub Pages publishes the repository root from `main`. Both URLs share the same compiled assets. Copy the generated MP4 sample clips and `form-ai-preview.jpg` to the repository root as well.
 
 ## Sample rep demo
 
-The demo replays hand-marked landmarks for a short pull-up clip. A state machine counts one cycle after it detects the starting hang, ascent, top, descent, and bottom extension. The thresholds apply to this sample. The demo does not run a pose model or request camera access.
+The demo replays hand-marked landmarks for a short pull-up clip, displays an estimated elbow angle, and includes frame controls, a timeline, and an incomplete-rep comparison. A state machine counts one cycle after it detects the starting hang, ascent, top, descent, and bottom extension. The thresholds apply to this sample. The demo does not run a pose model or request camera access.
 
 Video source: [Half Rack Workout by FitnessScape](https://commons.wikimedia.org/wiki/File:Half_rack_resistance_exercise_workout.webm), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The app joins two excerpts and mutes the audio.
 

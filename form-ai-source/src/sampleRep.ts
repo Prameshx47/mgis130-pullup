@@ -53,3 +53,27 @@ export function analyzeSample(time: number) {
   }
   return { stage, reps, pose: poseAt(time) };
 }
+
+// Derive the phase markers using the same state transitions as playback.
+export const sampleCheckpoints = (() => {
+  const peak = frames.reduce((highest, frame, index) => frame[1] < frames[highest][1] ? index : highest, 0) / 4;
+  const first = (stage: Stage) =>
+    Array.from({ length: 123 }, (_, frame) => frame / 30)
+      .find((time) => analyzeSample(time).stage === stage) ?? 0;
+  return {
+    start: first("Dead hang"),
+    ascent: first("Ascending"),
+    peak,
+    descent: first("Descending"),
+    lockout: first("Rep complete"),
+  };
+})();
+
+export function elbowArc({ shoulder, elbow, wrist }: Pose) {
+  const radius = 12;
+  const start = Math.atan2(shoulder[1] - elbow[1], shoulder[0] - elbow[0]);
+  const end = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]);
+  const sweep = (end - start + 2 * Math.PI) % (2 * Math.PI) <= Math.PI ? 1 : 0;
+  const point = (angle: number) => [elbow[0] + radius * Math.cos(angle), elbow[1] + radius * Math.sin(angle)];
+  return `M ${point(start).join(" ")} A ${radius} ${radius} 0 0 ${sweep} ${point(end).join(" ")}`;
+}
