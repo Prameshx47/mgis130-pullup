@@ -212,7 +212,7 @@ export default function App() {
                 <Icon name="arrow" />
               </span>
             </button>
-            <a href="#pull-up-animation" className="flex items-center gap-3 text-sm font-semibold text-white/75 hover:text-white">
+            <a href="#pull-up-animation" className="inline-flex items-center gap-3 rounded-full border border-[#c9ff4a]/60 px-5 py-3 text-sm font-semibold text-[#c9ff4a] hover:bg-[#c9ff4a]/10">
               <span className="grid size-10 place-items-center rounded-full border border-white/20">
                 <Icon name="play" className="size-4" />
               </span>
@@ -256,7 +256,7 @@ export default function App() {
         <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-5 md:grid-cols-3 md:divide-x md:divide-y-0 md:px-10">
           {[
             ["01", "Tell us your level", "Start from where you are—no pull-ups required."],
-            ["02", "Learn the movement", "Simple cues turn complex form into clear actions."],
+            ["02", "Learn the movement", "Set your grip, pull your elbows down, and lower without swinging."],
             ["03", "Adapt every week", "Save your workouts and revisit your plan as your strength grows."],
           ].map(([number, title, text]) => (
             <div key={number} className="flex gap-5 py-8 md:px-8 md:first:pl-0 md:last:pr-0">
@@ -283,7 +283,8 @@ export default function App() {
 
         <section id="pull-up-animation" aria-labelledby="pull-up-animation-title" className="mt-6 scroll-mt-6 rounded-3xl border border-[#c9ff4a]/30 bg-[#131414] p-5">
           <h3 id="pull-up-animation-title" className="font-display text-3xl text-[#c9ff4a]">Strict pull-up animation</h3>
-          <MovementGuide movement="strict" />
+          <MovementGuide movement="strict" featured />
+          <a href="#pull-up-video" className="mt-4 inline-block font-semibold text-[#c9ff4a] underline">Compare with the video demo</a>
         </section>
 
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-white/10 md:grid-cols-2 lg:grid-cols-4">
@@ -312,7 +313,7 @@ export default function App() {
           ))}
         </div>
 
-        <div className="mt-6 grid overflow-hidden rounded-3xl border border-white/10 bg-[#131414] lg:grid-cols-[1.5fr_.5fr]">
+        <div id="pull-up-video" className="mt-6 grid scroll-mt-6 overflow-hidden rounded-3xl border border-white/10 bg-[#131414] lg:grid-cols-[1.5fr_.5fr]">
           <div className="relative aspect-video min-h-72 bg-black">
             <iframe
               className="absolute inset-0 size-full"
@@ -362,7 +363,7 @@ export default function App() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="mb-4 text-xs font-bold uppercase tracking-[.22em] text-[#c9ff4a]">Build your movement library</p>
-              <h2 className="font-display text-5xl leading-none md:text-7xl">TEN WAYS TO<br />OWN THE BAR.</h2>
+              <h2 className="font-display text-4xl leading-none md:text-5xl">Pull-up variations</h2>
             </div>
             <p className="max-w-md text-base leading-7 text-white/55">
               Start with the beginner variations, then unlock new grips and movement patterns as your control improves.
@@ -373,7 +374,7 @@ export default function App() {
             {pullUpStyles.map((style, index) => (
               <article
                 key={style.name}
-                className="group flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d0d] p-5 transition hover:-translate-y-1 hover:border-[#ff5c35]/60"
+                className="motion-safe:transition-transform motion-safe:hover:-translate-y-1 group flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d0d] p-5 transition hover:-translate-y-1 hover:border-[#ff5c35]/60"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -484,7 +485,13 @@ export default function App() {
                       </li>
                     ))}
                   </ol>
-                  <a className="mt-4 inline-block font-semibold text-[#c9ff4a] underline" href="#program">View weekly schedule</a>
+                  <h4 className="mt-6 font-bold">Your sample week</h4>
+                  <ul className="mt-2 space-y-2 text-sm text-white/80">
+                    <li><strong>Monday · Technique.</strong> Practice {movementGuides[selectedLevel.plan[0].movement].title.toLowerCase()} with the guide above.</li>
+                    <li><strong>Wednesday · Strength.</strong> Work through the {selectedLevel.label.toLowerCase()} starter session above.</li>
+                    <li><strong>Saturday · Review.</strong> Practice {movementGuides[selectedLevel.plan[1].movement].title.toLowerCase()} and review one form cue.</li>
+                  </ul>
+                  <a className="mt-4 inline-block font-semibold text-[#c9ff4a] underline" href="#program">Track this week’s workouts</a>
                 </div>
               )}
             </div>
@@ -632,7 +639,7 @@ export default function App() {
       <section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 md:px-10 lg:grid-cols-2 lg:py-32">
         <div>
           <p className="mb-4 text-xs font-bold uppercase tracking-[.22em] text-[#ff5c35]">Fast form fixes</p>
-          <h2 className="font-display text-5xl leading-none md:text-7xl">DON'T JUST GET UP.<br />GET BETTER.</h2>
+          <h2 className="font-display text-4xl leading-none md:text-5xl">Common form mistakes</h2>
         </div>
         <div className="divide-y divide-white/10 border-t border-white/10">
           {mistakes.map(([title, fix], index) => (
@@ -829,13 +836,17 @@ export default function App() {
         </div>
       </section>
 
-      <footer className="border-t border-white/10 px-5 py-8 md:px-10">
+      <footer className="border-t border-white/10 px-5 pb-24 pt-8 md:px-10">
+        <p className="mx-auto mb-5 max-w-7xl text-sm text-white/75">Built by the FORM//AI team for MGIS 130. <a className="text-[#c9ff4a] underline" href="https://github.com/Prameshx47/mgis130-pullup#team">Project and team credits</a></p>
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-sm text-white/35 md:flex-row">
           <p className="font-display text-lg text-white">FORM<span className="text-[#ff5c35]">//</span>AI</p>
           <p>Train with intention. Progress with feedback.</p>
           <p>Built for first reps and better reps.</p>
         </div>
       </footer>
+      <a href="#coach" className="fixed bottom-4 right-4 z-20 rounded-full bg-[#c9ff4a] px-5 py-3 text-sm font-bold text-black shadow-lg outline-offset-4 hover:bg-white">
+        Build my plan
+      </a>
     </main>
   );
 }

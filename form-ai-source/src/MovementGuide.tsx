@@ -59,12 +59,28 @@ export const movementGuides = {
 
 export type Movement = keyof typeof movementGuides;
 
-export function MovementGuide({ movement }: { movement: Movement }) {
+const phases = [
+  { label: "Grip", start: 0 },
+  { label: "Tension", start: 1 },
+  { label: "Drive", start: 2 },
+  { label: "Descent", start: 4 },
+];
+
+export function MovementGuide({ movement, featured = false }: { movement: Movement; featured?: boolean }) {
   const { steps, title, focus } = movementGuides[movement];
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [showError, setShowError] = useState(false);
   const step = steps[index];
   const pose = poses[step.pose];
+  const kicking = showError && (step.pose === "rising" || step.pose === "top");
+  const kickPoses = {
+    rising: "M108 49V87L95 113L74 134 M108 87L102 113L84 134 M108 52L86 62L84 26 M108 52L130 62L132 26",
+    top: "M108 25V64L95 90L74 112 M108 64L102 90L84 112 M108 31L87 54L84 26 M108 31L129 54L132 26",
+  };
+  const body = showError && (step.pose === "rising" || step.pose === "top") ? kickPoses[step.pose] : pose.body;
+  const currentPhase = phases.filter(({ start }) => start <= index).length - 1;
   const floor = movement === "hollow" || movement === "rows";
   const bar = movement !== "hollow";
 
@@ -73,9 +89,9 @@ export function MovementGuide({ movement }: { movement: Movement }) {
     const timer = window.setTimeout(() => {
       if (index === steps.length - 1) setPlaying(false);
       else setIndex(index + 1);
-    }, 2400);
+    }, slow ? 4800 : 2400);
     return () => window.clearTimeout(timer);
-  }, [playing, index, steps.length]);
+  }, [playing, index, steps.length, slow]);
 
   function togglePlayback() {
     if (!playing && index === steps.length - 1) setIndex(0);
@@ -91,22 +107,39 @@ export function MovementGuide({ movement }: { movement: Movement }) {
 
   return (
     <div className="mt-3 grid gap-4 rounded-xl bg-black/30 p-3 sm:p-4">
-      <svg viewBox="0 0 216 174" role="img" aria-label={`${title}: ${step.title}`} className="mx-auto h-44 w-full max-w-64 rounded-xl bg-black/35">
+      {featured && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Form comparison">
+          <button type="button" className={buttonClass} aria-pressed={!showError} onClick={() => { setShowError(false); moveTo(0); }}>Correct form</button>
+          <button type="button" className={buttonClass} aria-pressed={showError} onClick={() => { setShowError(true); moveTo(2); }}>Common error: leg kick</button>
+        </div>
+      )}
+      <svg viewBox="0 0 216 174" role="img" aria-label={`${title}: ${step.title}`} className={`mx-auto w-full rounded-xl bg-black/35 ${featured ? "h-56 sm:h-80" : "h-44 max-w-64"}`}>
         {floor && <path d="M25 149H194" stroke="#777" strokeWidth="2" strokeDasharray="5 4" />}
         {bar && <path d={movement === "rows" ? "M65 35H128" : "M57 25H159"} stroke="#aaa" strokeWidth="4" strokeLinecap="round" />}
-        <circle cx={pose.focus[0]} cy={pose.focus[1]} r="13" className="motion-safe:transition-all motion-safe:duration-500" fill="#c9ff4a" fillOpacity=".24" stroke="#c9ff4a" strokeWidth="1.5" />
-        <path d={pose.body} style={{ d: `path("${pose.body}")` }} className="motion-safe:transition-all motion-safe:duration-500" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx={pose.head[0]} cy={pose.head[1]} r="8" className="motion-safe:transition-all motion-safe:duration-500" fill="#f2f0e9" />
+        <circle cx={kicking ? 85 : pose.focus[0]} cy={kicking ? 120 : pose.focus[1]} r="13" className={slow ? "motion-safe:transition-all motion-safe:duration-1000" : "motion-safe:transition-all motion-safe:duration-500"} fill={kicking ? "#ff835f" : "#c9ff4a"} fillOpacity=".24" stroke={kicking ? "#ff835f" : "#c9ff4a"} strokeWidth="1.5" />
+        <path d={body} style={{ d: `path("${body}")` }} className={slow ? "motion-safe:transition-all motion-safe:duration-1000" : "motion-safe:transition-all motion-safe:duration-500"} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx={pose.head[0]} cy={pose.head[1]} r="8" className={slow ? "motion-safe:transition-all motion-safe:duration-1000" : "motion-safe:transition-all motion-safe:duration-500"} fill="#f2f0e9" />
       </svg>
+      {featured && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Pull-up phases">
+          {phases.map(({ label, start }, phase) => (
+            <button type="button" key={label} aria-current={phase === currentPhase ? "step" : undefined} onClick={() => moveTo(start)}
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${phase === currentPhase ? "border-[#c9ff4a] bg-[#c9ff4a] text-black" : "border-white/25 text-white hover:border-white/60"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div aria-live={playing ? "off" : "polite"}>
         <p className="text-xs font-semibold text-[#c9ff4a]">Step {index + 1} of {steps.length} · {focus}</p>
-        <p className="mt-1 font-bold">{step.title}</p>
-        <p className="mt-1 leading-relaxed text-white/75">{step.cue}</p>
+        <p className="mt-1 font-bold">{kicking ? "Watch for a leg kick" : step.title}</p>
+        <p className="mt-1 leading-relaxed text-white/75">{kicking ? "Kicking shifts the legs forward to create momentum. Keep your legs quiet and let your upper body do the work." : step.cue}</p>
       </div>
       <div className="flex flex-wrap gap-2" aria-label={`${title} animation controls`}>
         <button type="button" className={buttonClass} disabled={index === 0} onClick={() => moveTo(index - 1)}>Previous</button>
-        <button type="button" className={buttonClass} onClick={togglePlayback}>{playing ? "Pause" : "Play animation"}</button>
+        <button type="button" className={`${buttonClass} bg-[#c9ff4a] text-black`} onClick={togglePlayback}>{playing ? "Pause" : "Play animation"}</button>
         <button type="button" className={buttonClass} disabled={index === steps.length - 1} onClick={() => moveTo(index + 1)}>Next</button>
+        {featured && <button type="button" className={buttonClass} aria-pressed={slow} onClick={() => setSlow((current) => !current)}>{slow ? "0.5× speed" : "1× speed"}</button>}
       </div>
     </div>
   );
