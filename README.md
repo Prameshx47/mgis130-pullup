@@ -26,7 +26,13 @@ pnpm preview
 ```
 ## GitHub Pages
 
-Build from `form-ai-source/`. Copy the generated `dist/` contents to `form-ai/`. Use the generated HTML at the repository root too, changing its asset paths from `./assets/` to `./form-ai/assets/`. GitHub Pages publishes the repository root from `main`. Both URLs share the same compiled assets.
+Build from `form-ai-source/`. Copy the generated `dist/` contents to `form-ai/`. Use the generated HTML at the repository root too, changing its asset paths from `./assets/` to `./form-ai/assets/`. GitHub Pages publishes the repository root from `main`. Both URLs share the same compiled assets. Copy `dist/pull-up-sample.mp4` to the repository root as well so the video works at both URLs.
+
+## Sample rep demo
+
+The demo replays hand-marked landmarks for a short pull-up clip. A state machine counts one cycle after it detects the starting hang, ascent, top, descent, and bottom extension. The thresholds apply to this sample. The demo does not run a pose model or request camera access.
+
+Video source: [Half Rack Workout by FitnessScape](https://commons.wikimedia.org/wiki/File:Half_rack_resistance_exercise_workout.webm), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The app joins two excerpts and mutes the audio.
 
 ## Prototype limitations
 The coach selects predefined level-based plans; it is not connected to a live AI service. The live scan and form score are illustrative. Workout checkmarks and the week number are saved in this browser when storage is available. The Gate 2 section describes planned features, not all implemented functionality. Photos, fonts, and the YouTube video require internet access. No database, authentication, or server-side persistence is included.

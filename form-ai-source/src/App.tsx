@@ -1,3 +1,4 @@
+import { SampleRepDemo } from "./SampleRepDemo";
 import { useEffect, useState } from "react";
 import { MovementGuide, movementGuides, type Movement } from "./MovementGuide";
 
@@ -292,7 +293,10 @@ export default function App() {
           <h3 id="pull-up-animation-title" className="font-display text-3xl text-[#c9ff4a]">Strict pull-up animation</h3>
           <MovementGuide movement="strict" featured onPhaseChange={setActivePhase} />
           <a href="#pull-up-video" className="mt-4 inline-block font-semibold text-[#c9ff4a] underline">Compare with the video demo</a>
+          <a href="#sample-rep" className="ml-4 mt-4 inline-block font-semibold text-[#c9ff4a] underline">Try sample video</a>
         </section>
+
+        <SampleRepDemo />
 
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-white/10 md:grid-cols-2 lg:grid-cols-4">
           {formSteps.map((step, index) => (
