@@ -144,6 +144,13 @@ export default function App() {
   const [progress, setProgress] = useState(loadProgress);
   const completedSessions = progress.completed;
   const selectedLevel = level === null ? null : levels[level];
+  const [activePhase, setActivePhase] = useState(0);
+
+  const weeklyDetails = selectedLevel ? [
+    `Practice ${movementGuides[selectedLevel.plan[0].movement].title.toLowerCase()} (${selectedLevel.plan[0].dose}). Focus on control.`,
+    selectedLevel.plan.map(({ movement, dose }) => `${movementGuides[movement].title} (${dose})`).join(" · "),
+    `Revisit ${movementGuides[selectedLevel.plan[1].movement].title.toLowerCase()}. Use easy reps and review one form cue.`,
+  ] : null;
 
   useEffect(() => {
     try {
@@ -283,13 +290,17 @@ export default function App() {
 
         <section id="pull-up-animation" aria-labelledby="pull-up-animation-title" className="mt-6 scroll-mt-6 rounded-3xl border border-[#c9ff4a]/30 bg-[#131414] p-5">
           <h3 id="pull-up-animation-title" className="font-display text-3xl text-[#c9ff4a]">Strict pull-up animation</h3>
-          <MovementGuide movement="strict" featured />
+          <MovementGuide movement="strict" featured onPhaseChange={setActivePhase} />
           <a href="#pull-up-video" className="mt-4 inline-block font-semibold text-[#c9ff4a] underline">Compare with the video demo</a>
         </section>
 
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-white/10 md:grid-cols-2 lg:grid-cols-4">
-          {formSteps.map((step) => (
-            <article key={step.number} className="group bg-[#131414] p-7 transition hover:bg-[#191a1a]">
+          {formSteps.map((step, index) => (
+            <article
+              key={step.number}
+              aria-current={index === activePhase ? "step" : undefined}
+              className={`group border-2 p-7 ${index === activePhase ? "border-[#c9ff4a] bg-[#22291a]" : "border-transparent bg-[#131414] hover:bg-[#191a1a]"}`}
+            >
               <div className="flex items-center justify-between">
                 <span className="font-display text-4xl text-white/18">{step.number}</span>
                 <span className="grid size-9 place-items-center rounded-full border border-white/10 text-white/35 transition group-hover:border-[#ff5c35] group-hover:text-[#ff5c35]">
@@ -308,6 +319,7 @@ export default function App() {
                 </span>
               </div>
               <h3 className="text-lg font-bold">{step.title}</h3>
+              {index === activePhase && <p className="mt-1 text-xs font-semibold text-[#c9ff4a]">Current animation phase</p>}
               <p className="mt-3 text-sm leading-6 text-white/50">{step.text}</p>
             </article>
           ))}
@@ -374,7 +386,7 @@ export default function App() {
             {pullUpStyles.map((style, index) => (
               <article
                 key={style.name}
-                className="motion-safe:transition-transform motion-safe:hover:-translate-y-1 group flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d0d] p-5 transition hover:-translate-y-1 hover:border-[#ff5c35]/60"
+                className="group flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d0d] p-5 transition motion-safe:hover:-translate-y-1 hover:border-[#ff5c35]/60"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -487,9 +499,9 @@ export default function App() {
                   </ol>
                   <h4 className="mt-6 font-bold">Your sample week</h4>
                   <ul className="mt-2 space-y-2 text-sm text-white/80">
-                    <li><strong>Monday · Technique.</strong> Practice {movementGuides[selectedLevel.plan[0].movement].title.toLowerCase()} with the guide above.</li>
-                    <li><strong>Wednesday · Strength.</strong> Work through the {selectedLevel.label.toLowerCase()} starter session above.</li>
-                    <li><strong>Saturday · Review.</strong> Practice {movementGuides[selectedLevel.plan[1].movement].title.toLowerCase()} and review one form cue.</li>
+                    {trainingDays.map((session, index) => (
+                      <li key={session.day}><strong>{session.day} · {session.title}.</strong> {weeklyDetails?.[index]}</li>
+                    ))}
                   </ul>
                   <a className="mt-4 inline-block font-semibold text-[#c9ff4a] underline" href="#program">Track this week’s workouts</a>
                 </div>
@@ -515,7 +527,7 @@ export default function App() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[.18em] text-[#c9ff4a]">Weekly schedule</p>
-                <h3 className="mt-2 text-xl font-bold">Three days on the bar</h3>
+                <h3 className="mt-2 text-xl font-bold">{selectedLevel ? `${selectedLevel.label} weekly plan` : "Three days on the bar"}</h3>
               </div>
               <span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/50">Week {String(progress.week).padStart(2, "0")}</span>
             </div>
@@ -549,7 +561,7 @@ export default function App() {
                     </span>
                     <span>
                       <span className={`block font-bold ${completed ? "text-white/45 line-through" : ""}`}>{session.title}</span>
-                      <span className="mt-1 block text-xs leading-5 text-white/40">{session.detail}</span>
+                      <span className="mt-1 block text-xs leading-5 text-white/40">{weeklyDetails?.[index] ?? session.detail}</span>
                     </span>
                     <span className="hidden rounded-full bg-white/5 px-3 py-1.5 text-xs text-white/45 sm:block">{session.duration}</span>
                   </button>
@@ -836,15 +848,21 @@ export default function App() {
         </div>
       </section>
 
+      <section aria-labelledby="project-credits" className="mx-auto mb-10 max-w-7xl px-5 md:px-10">
+        <div className="rounded-2xl border border-white/15 bg-[#131414] p-6">
+          <h2 id="project-credits" className="font-display text-3xl">Built for MGIS 130</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75">Five student contributors worked on exercise content, visual design, feedback, development, and testing.</p>
+          <a className="mt-3 inline-block text-sm font-semibold text-[#c9ff4a] underline" href="https://github.com/Prameshx47/mgis130-pullup#team">Meet the project team</a>
+        </div>
+      </section>
       <footer className="border-t border-white/10 px-5 pb-24 pt-8 md:px-10">
-        <p className="mx-auto mb-5 max-w-7xl text-sm text-white/75">Built by the FORM//AI team for MGIS 130. <a className="text-[#c9ff4a] underline" href="https://github.com/Prameshx47/mgis130-pullup#team">Project and team credits</a></p>
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-sm text-white/35 md:flex-row">
           <p className="font-display text-lg text-white">FORM<span className="text-[#ff5c35]">//</span>AI</p>
           <p>Train with intention. Progress with feedback.</p>
           <p>Built for first reps and better reps.</p>
         </div>
       </footer>
-      <a href="#coach" className="fixed bottom-4 right-4 z-20 rounded-full bg-[#c9ff4a] px-5 py-3 text-sm font-bold text-black shadow-lg outline-offset-4 hover:bg-white">
+      <a href="#coach" className="fixed bottom-3 right-3 z-20 rounded-full bg-[#c9ff4a] px-3 py-2 text-xs font-bold text-black shadow-lg outline-offset-4 hover:bg-white md:bottom-4 md:right-4 md:px-5 md:py-3 md:text-sm">
         Build my plan
       </a>
     </main>

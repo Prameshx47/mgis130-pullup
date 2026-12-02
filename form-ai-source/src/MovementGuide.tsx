@@ -66,7 +66,11 @@ const phases = [
   { label: "Descent", start: 4 },
 ];
 
-export function MovementGuide({ movement, featured = false }: { movement: Movement; featured?: boolean }) {
+export function MovementGuide({ movement, featured = false, onPhaseChange }: {
+  movement: Movement;
+  featured?: boolean;
+  onPhaseChange?: (phase: number) => void;
+}) {
   const { steps, title, focus } = movementGuides[movement];
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -83,6 +87,10 @@ export function MovementGuide({ movement, featured = false }: { movement: Moveme
   const currentPhase = phases.filter(({ start }) => start <= index).length - 1;
   const floor = movement === "hollow" || movement === "rows";
   const bar = movement !== "hollow";
+
+  useEffect(() => {
+    onPhaseChange?.(currentPhase);
+  }, [currentPhase, onPhaseChange]);
 
   useEffect(() => {
     if (!playing) return;
@@ -129,6 +137,15 @@ export function MovementGuide({ movement, featured = false }: { movement: Moveme
             </button>
           ))}
         </div>
+      )}
+      {featured && (
+        <progress
+          aria-label="Animation progress"
+          aria-valuetext={`Step ${index + 1} of ${steps.length}`}
+          value={index + 1}
+          max={steps.length}
+          className="h-1.5 w-full overflow-hidden rounded-full bg-white/15 accent-[#c9ff4a]"
+        />
       )}
       <div aria-live={playing ? "off" : "polite"}>
         <p className="text-xs font-semibold text-[#c9ff4a]">Step {index + 1} of {steps.length} · {focus}</p>
