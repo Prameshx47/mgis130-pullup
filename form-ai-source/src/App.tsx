@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type IconName =
   | "arrow"
@@ -53,9 +53,9 @@ function Icon({ name, className = "size-5" }: { name: IconName; className?: stri
 }
 
 const levels = [
-  { label: "Beginner", short: "New", plan: ["3 × 8 scapular pulls", "3 × 20 sec active hangs", "3 × 5 slow negatives"] },
-  { label: "Intermediate", short: "Some reps", plan: ["5 × 2 clean pull-ups", "3 × 5 slow negatives", "3 × 10 hollow rocks"] },
-  { label: "Advanced", short: "Strong", plan: ["4 sets at 60% max", "3 × 4 paused pull-ups", "3 × 8 chest-to-bar rows"] },
+  { label: "Beginner", short: "0", plan: ["3 × 8 scapular pulls", "3 × 20 sec active hangs", "3 × 5 slow negatives"] },
+  { label: "Intermediate", short: "1–3", plan: ["5 × 1 controlled pull-up", "3 × 5 slow negatives", "3 × 10 hollow rocks"] },
+  { label: "Advanced", short: "4+", plan: ["4 sets at 60% max", "3 × 4 paused pull-ups", "3 × 8 chest-to-bar rows"] },
 ];
 
 const formSteps = [
@@ -110,7 +110,7 @@ const pullUpStyles = [
 
 const trainingDays = [
   { day: "MON", title: "Technique", duration: "30 min", detail: "Grip, active hangs, and controlled negatives" },
-  { day: "WED", title: "Strength", duration: "35 min", detail: "Your AI session plus rows and core work" },
+  { day: "WED", title: "Strength", duration: "35 min", detail: "Your starter session plus rows and core work" },
   { day: "SAT", title: "Practice", duration: "25 min", detail: "Low-fatigue reps, form recording, and review" },
 ];
 
@@ -121,14 +121,42 @@ const sessionStructure = [
   { time: "05", title: "Review", detail: "Record a set and note one improvement" },
 ];
 
+const progressKey = "form-ai:weekly-progress:v2";
+
+type WeeklyProgress = { week: number; completed: number[] };
+
+function loadProgress(): WeeklyProgress {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey) ?? "null");
+    if (saved && Number.isSafeInteger(saved.week) && saved.week > 0 && Array.isArray(saved.completed)) {
+      const completed = trainingDays.flatMap((_, index) => saved.completed.includes(index) ? [index] : []);
+      return { week: saved.week, completed };
+    }
+  } catch {
+    // The schedule still works when browser storage is unavailable.
+  }
+  return { week: 1, completed: [] };
+}
+
 export default function App() {
-  const [level, setLevel] = useState(0);
-  const [coachStep, setCoachStep] = useState(1);
-  const [gender, setGender] = useState("");
-  const [height, setHeight] = useState("");
-  const [heightInches, setHeightInches] = useState("");
-  const [weight, setWeight] = useState("");
-  const [completedSessions, setCompletedSessions] = useState<number[]>([]);
+  const [level, setLevel] = useState<number | null>(null);
+  const [progress, setProgress] = useState(loadProgress);
+  const completedSessions = progress.completed;
+  const selectedLevel = level === null ? null : levels[level];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(progress));
+    } catch {
+      // Keep the current session usable if saving fails.
+    }
+  }, [progress]);
+
+  function startNewWeek() {
+    if (window.confirm("Start a new week and clear the current workout checkmarks?")) {
+      setProgress((current) => ({ week: current.week + 1, completed: [] }));
+    }
+  }
 
   const scrollToCoach = () => {
     document.getElementById("coach")?.scrollIntoView({ behavior: "smooth" });
@@ -149,7 +177,7 @@ export default function App() {
           <a className="transition hover:text-white" href="#styles">Styles</a>
           <a className="transition hover:text-white" href="#program">Program</a>
           <a className="transition hover:text-white" href="#gate-2">Gate 2</a>
-          <a className="transition hover:text-white" href="#coach">AI coach</a>
+          <a className="transition hover:text-white" href="#coach">Training planner</a>
         </div>
         <button
           onClick={scrollToCoach}
@@ -207,7 +235,7 @@ export default function App() {
                   <Icon name="camera" />
                 </span>
                 <div>
-                  <p className="text-xs uppercase tracking-[.16em] text-white/50">Live form scan</p>
+                  <p className="text-xs uppercase tracking-[.16em] text-white/50">Sample form feedback</p>
                   <p className="mt-1 text-sm font-semibold">Shoulders set correctly</p>
                 </div>
               </div>
@@ -218,7 +246,7 @@ export default function App() {
           </div>
           <div className="absolute -right-3 top-12 rounded-2xl border border-white/10 bg-[#191a1a] px-5 py-4 shadow-2xl md:-right-10">
             <p className="font-display text-3xl text-[#c9ff4a]">87%</p>
-            <p className="text-xs text-white/50">form score</p>
+            <p className="text-xs text-white/50">example score</p>
           </div>
         </div>
       </section>
@@ -228,7 +256,7 @@ export default function App() {
           {[
             ["01", "Tell us your level", "Start from where you are—no pull-ups required."],
             ["02", "Learn the movement", "Simple cues turn complex form into clear actions."],
-            ["03", "Adapt every week", "AI recommendations evolve as your strength grows."],
+            ["03", "Adapt every week", "Save your workouts and revisit your plan as your strength grows."],
           ].map(([number, title, text]) => (
             <div key={number} className="flex gap-5 py-8 md:px-8 md:first:pl-0 md:last:pr-0">
               <span className="font-display text-2xl text-[#ff5c35]">{number}</span>
@@ -286,6 +314,7 @@ export default function App() {
               title="Short demonstration of proper pull-up form"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
+              loading="lazy"
               allowFullScreen
             />
           </div>
@@ -297,6 +326,15 @@ export default function App() {
               <h3 className="mt-5 font-display text-4xl leading-none">WATCH THE<br />FULL REP.</h3>
               <p className="mt-4 text-sm leading-6 text-white/45">
                 See the four positions connect into one smooth, controlled pull-up.
+              </p>
+              <details className="mt-4 text-sm leading-6 text-white/75">
+                <summary className="cursor-pointer font-semibold">Read the four-step walkthrough</summary>
+                <ol className="mt-3 list-decimal space-y-2 pl-5">
+                  {formSteps.map(({ title, text }) => <li key={title}><strong>{title}.</strong> {text}</li>)}
+                </ol>
+              </details>
+              <p className="mt-3 text-xs text-white/60">
+                Use the video player’s CC button when captions are available.
               </p>
             </div>
             <div className="mt-7 space-y-3 border-t border-white/10 pt-6">
@@ -374,7 +412,7 @@ export default function App() {
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[.85fr_1.15fr] lg:items-start">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-black/20 px-4 py-2 text-xs font-bold uppercase tracking-[.18em]">
-              <Icon name="spark" className="size-4" /> AI training assistant
+              <Icon name="spark" className="size-4" /> Training planner
             </span>
             <h2 className="mt-7 font-display text-6xl leading-[.88] md:text-8xl">MEET YOUR<br />NEXT REP.</h2>
             <p className="mt-7 max-w-md text-lg leading-8 text-black/65">
@@ -395,157 +433,46 @@ export default function App() {
           <div className="rounded-[2rem] bg-[#0c0d0d] p-6 text-white shadow-[0_30px_80px_rgba(0,0,0,.25)] md:p-9">
             <div className="flex items-center justify-between border-b border-white/10 pb-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[.18em] text-[#ff5c35]">Step {coachStep} of 5</p>
-                <h3 className="mt-2 text-xl font-bold">
-                  {coachStep === 1 && "How do you identify?"}
-                  {coachStep === 2 && "What is your height?"}
-                  {coachStep === 3 && "What is your weight?"}
-                  {coachStep === 4 && "What is your training level?"}
-                  {coachStep === 5 && "Your starter session is ready"}
+                <p className="text-xs font-bold uppercase tracking-[.18em] text-[#ff5c35]">FORM//AI 2.0</p>
+                <h3 className="mt-2 text-xl font-bold" id="training-plan-heading">
+                  {selectedLevel ? `${selectedLevel.label} starter session` : "How many strict pull-ups can you do?"}
                 </h3>
               </div>
-              <span className="grid size-11 place-items-center rounded-full bg-white/8 text-[#c9ff4a]">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/8 text-[#c9ff4a]">
                 <Icon name="target" />
               </span>
             </div>
 
-            <div className="mt-5 flex gap-2" aria-label={`Step ${coachStep} of 5`}>
-              {[1, 2, 3, 4, 5].map((step) => (
-                <span
-                  key={step}
-                  className={`h-1.5 flex-1 rounded-full transition-colors ${step <= coachStep ? "bg-[#c9ff4a]" : "bg-white/10"}`}
-                />
+            <div className="mt-7 grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Current strict pull-up count">
+              {levels.map((item, index) => (
+                <button
+                  key={item.short}
+                  aria-pressed={level === index}
+                  onClick={() => setLevel(index)}
+                  className={`rounded-2xl border p-2 text-center transition sm:p-4 ${
+                    level === index ? "border-[#ff5c35] bg-[#ff5c35] text-black" : "border-white/10 bg-white/5 hover:border-white/30"
+                  }`}
+                >
+                  <span className="font-display text-2xl">{item.short}</span>
+                  <span className="mt-1 block text-xs">{item.label}</span>
+                </button>
               ))}
             </div>
 
-            {coachStep === 1 && (
-              <div className="mt-7 grid grid-cols-3 gap-3">
-                {["Woman", "Man", "Non-binary"].map((option) => (
-                  <button
-                    key={option}
-                    onClick={() => setGender(option)}
-                    className={`rounded-2xl border p-4 text-sm font-semibold transition ${
-                      gender === option ? "border-[#ff5c35] bg-[#ff5c35] text-black" : "border-white/10 bg-white/5 hover:border-white/30"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {coachStep === 2 && (
-              <div className="mt-7">
-                <label className="mb-3 block text-sm text-white/60" htmlFor="height">Height in feet and inches</label>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center rounded-2xl border border-white/10 bg-white/5 px-5 focus-within:border-[#ff5c35]">
-                    <input
-                      id="height"
-                      min="3"
-                      max="8"
-                      type="number"
-                      value={height}
-                      onChange={(event) => setHeight(event.target.value)}
-                      placeholder="5"
-                      className="min-w-0 flex-1 bg-transparent py-5 text-2xl font-bold outline-none placeholder:text-white/20"
-                    />
-                    <span className="text-sm text-white/40">ft</span>
-                  </div>
-                  <div className="flex items-center rounded-2xl border border-white/10 bg-white/5 px-5 focus-within:border-[#ff5c35]">
-                    <input
-                      id="height-inches"
-                      min="0"
-                      max="11"
-                      type="number"
-                      value={heightInches}
-                      onChange={(event) => setHeightInches(event.target.value)}
-                      placeholder="8"
-                      className="min-w-0 flex-1 bg-transparent py-5 text-2xl font-bold outline-none placeholder:text-white/20"
-                    />
-                    <span className="text-sm text-white/40">in</span>
-                  </div>
+            <div aria-live="polite">
+              {selectedLevel && (
+                <div className="mt-6 rounded-2xl border border-[#c9ff4a]/30 bg-[#c9ff4a]/8 p-5">
+                  <p className="text-xs font-bold uppercase tracking-[.16em] text-[#c9ff4a]">{selectedLevel.label} workout</p>
+                  <ol className="mt-4 space-y-3">
+                    {selectedLevel.plan.map((exercise, index) => (
+                      <li key={exercise} className="flex items-center gap-3 rounded-xl bg-white/5 p-3 text-sm">
+                        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white/60">{index + 1}</span>
+                        {exercise}
+                      </li>
+                    ))}
+                  </ol>
+                  <a className="mt-4 inline-block font-semibold text-[#c9ff4a] underline" href="#program">View weekly schedule</a>
                 </div>
-              </div>
-            )}
-
-            {coachStep === 3 && (
-              <div className="mt-7">
-                <label className="mb-3 block text-sm text-white/60" htmlFor="weight">Weight in pounds</label>
-                <div className="flex items-center rounded-2xl border border-white/10 bg-white/5 px-5 focus-within:border-[#ff5c35]">
-                  <input
-                    id="weight"
-                    min="65"
-                    max="660"
-                    type="number"
-                    value={weight}
-                    onChange={(event) => setWeight(event.target.value)}
-                    placeholder="165"
-                    className="min-w-0 flex-1 bg-transparent py-5 text-2xl font-bold outline-none placeholder:text-white/20"
-                  />
-                  <span className="text-sm text-white/40">lb</span>
-                </div>
-              </div>
-            )}
-
-            {coachStep === 4 && (
-              <div className="mt-7 grid grid-cols-3 gap-3">
-                {levels.map((item, index) => (
-                  <button
-                    key={item.short}
-                    onClick={() => setLevel(index)}
-                    className={`rounded-2xl border p-4 text-left transition ${
-                      level === index ? "border-[#ff5c35] bg-[#ff5c35] text-black" : "border-white/10 bg-white/5 hover:border-white/30"
-                    }`}
-                  >
-                    <span className="font-display text-2xl">{item.short}</span>
-                    <span className={`mt-1 block text-xs ${level === index ? "text-black/60" : "text-white/45"}`}>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {coachStep === 5 && (
-              <div className="mt-6 rounded-2xl border border-[#c9ff4a]/30 bg-[#c9ff4a]/8 p-5" aria-live="polite">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-[.16em] text-[#c9ff4a]">Your AI session</p>
-                    <p className="mt-1 text-sm text-white/50">3 rounds · Rest 90 sec · 2× weekly</p>
-                  </div>
-                  <span className="rounded-full bg-[#c9ff4a] px-3 py-1 text-xs font-bold text-black">Ready</span>
-                </div>
-                <div className="mt-5 space-y-3">
-                  {levels[level].plan.map((exercise, index) => (
-                    <div key={exercise} className="flex items-center gap-3 rounded-xl bg-white/5 p-3 text-sm">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white/60">{index + 1}</span>
-                      {exercise}
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-4 text-xs leading-5 text-white/40">
-                  Built for a {height} ft {heightInches || "0"} in, {weight} lb {levels[level].label.toLowerCase()} athlete. Stop if you feel sharp pain and record one set from the side to review your form.
-                </p>
-              </div>
-            )}
-
-            <div className="mt-6 flex gap-3">
-              {coachStep > 1 && (
-                <button
-                  onClick={() => setCoachStep((step) => step - 1)}
-                  className="rounded-2xl border border-white/15 px-5 py-4 font-bold text-white transition hover:border-white/35"
-                >
-                  Back
-                </button>
-              )}
-              {coachStep < 5 && (
-                <button
-                  onClick={() => setCoachStep((step) => step + 1)}
-                  disabled={(coachStep === 1 && !gender) || (coachStep === 2 && !height) || (coachStep === 3 && !weight)}
-                  className="flex flex-1 items-center justify-center gap-3 rounded-2xl bg-white py-4 font-bold text-black transition hover:bg-[#ff5c35] disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  {coachStep === 4 ? <Icon name="spark" /> : null}
-                  {coachStep === 4 ? "Generate my starter session" : "Continue"}
-                  {coachStep < 4 ? <Icon name="arrow" /> : null}
-                </button>
               )}
             </div>
           </div>
@@ -570,7 +497,7 @@ export default function App() {
                 <p className="text-xs font-bold uppercase tracking-[.18em] text-[#c9ff4a]">Weekly schedule</p>
                 <h3 className="mt-2 text-xl font-bold">Three days on the bar</h3>
               </div>
-              <span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/50">Week 01</span>
+              <span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/50">Week {String(progress.week).padStart(2, "0")}</span>
             </div>
 
             <div className="mt-7 space-y-3">
@@ -579,10 +506,15 @@ export default function App() {
                 return (
                   <button
                     key={session.day}
+                    aria-pressed={completed}
+                    aria-label={`${session.day} ${session.title}, ${session.duration}`}
                     onClick={() =>
-                      setCompletedSessions((current) =>
-                        completed ? current.filter((item) => item !== index) : [...current, index],
-                      )
+                      setProgress((current) => ({
+                        ...current,
+                        completed: current.completed.includes(index)
+                          ? current.completed.filter((item) => item !== index)
+                          : [...current.completed, index],
+                      }))
                     }
                     className={`grid w-full grid-cols-[3rem_1fr_auto] items-center gap-4 rounded-2xl border p-4 text-left transition ${
                       completed
@@ -608,7 +540,7 @@ export default function App() {
             <div className="mt-7 rounded-2xl bg-white/5 p-5">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-semibold">Weekly progress</span>
-                <span className="text-[#c9ff4a]">{completedSessions.length} of 3 complete</span>
+                <span role="status" className="text-[#c9ff4a]">{completedSessions.length} of {trainingDays.length} complete</span>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
@@ -625,8 +557,17 @@ export default function App() {
               </div>
               <p className="mt-3 text-xs text-white/35">
                 {completedSessions.length === 3
-                  ? "Week complete. Take a recovery day, then update your AI plan."
+                  ? "Week complete. Take a recovery day, then review your next training plan."
                   : "Tap a workout after you finish it to keep your streak moving."}
+              </p>
+              <button
+                type="button"
+                onClick={startNewWeek}
+                className="mt-4 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold hover:border-white/50"
+              >
+                Start new week
+              </button>
+              <p className="mt-3 text-xs text-white/60">Progress is saved in this browser.
               </p>
             </div>
           </div>
@@ -719,7 +660,7 @@ export default function App() {
               </div>
               <div className="mt-6 divide-y divide-black/10 border-y border-black/10">
                 {[
-                  ["Baseline", "Learner enters height, weight, gender, and level.", "Required fields must be complete before continuing."],
+                  ["Baseline", "Learner selects their current strict pull-up count.", "The selected range shows a matching starter session."],
                   ["Set the grip", "Hands just outside shoulder width with thumbs wrapped.", "Learner identifies the correct grip from visual choices."],
                   ["Build tension", "Active shoulders, braced core, and quiet legs.", "AI or guided checklist checks shoulder and body position."],
                   ["Pull cleanly", "Chest rises as elbows drive down without swinging.", "Before recording, the learner marks the bar; the tool confirms it is visible, then checks elbow path and excess motion."],
@@ -746,7 +687,7 @@ export default function App() {
               <h3 className="mt-2 font-display text-4xl">THE LEARNER'S PATH</h3>
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 {[
-                  ["01", "Onboard", "Five short prompts collect gender, height, weight, and experience level."],
+                  ["01", "Onboard", "One question selects a starter session based on current ability."],
                   ["02", "Learn", "Four visual positions and a short video establish a correct mental model."],
                   ["03", "Check", "A visual choice confirms grip and setup before physical practice."],
                   ["04", "Practice", "The learner frames the full body, identifies the bar on screen, and records one side-view attempt only after the bar check passes."],
