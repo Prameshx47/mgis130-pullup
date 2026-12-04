@@ -1,0 +1,10 @@
+{
+  "description": "Learn proper pull-up form with personalized AI feedback, designed for beginners to improve technique and track progress effectively.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
