@@ -1,0 +1,76 @@
+name: Build and publish FORM AI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'form-ai-source/**'
+      - '.github/workflows/publish-form-ai.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: form-ai-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: form-ai-source/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: form-ai-source
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and build React app
+        working-directory: form-ai-source
+        run: pnpm build
+
+      - name: Update GitHub Pages output
+        run: |
+          mkdir -p form-ai
+          cp -a form-ai-source/dist/. form-ai/
+          node <<'NODE'
+          const fs = require('node:fs');
+          const built = fs.readFileSync('form-ai-source/dist/index.html', 'utf8');
+          let current = fs.readFileSync('index.html', 'utf8');
+          const js = built.match(/src="\.\/assets\/([^"]+\.js)"/)?.[1];
+          const css = built.match(/href="\.\/assets\/([^"]+\.css)"/)?.[1];
+          if (!js || !css) throw new Error('Expected Vite JS and CSS bundles not found.');
+          if (!/src="\.\/form-ai\/assets\/index-[^"]+\.js"/.test(current)) throw new Error('Root JS reference not found.');
+          if (!/href="\.\/form-ai\/assets\/index-[^"]+\.css"/.test(current)) throw new Error('Root CSS reference not found.');
+          current = current.replace(/src="\.\/form-ai\/assets\/index-[^"]+\.js"/, `src="./form-ai/assets/${js}"`);
+          current = current.replace(/href="\.\/form-ai\/assets\/index-[^"]+\.css"/, `href="./form-ai/assets/${css}"`);
+          fs.writeFileSync('index.html', current);
+          console.log('GitHub Pages now references:', js, css);
+          NODE
+
+      - name: Commit generated website bundles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html form-ai/
+          if git diff --cached --quiet; then
+            echo "Published files are already current."
+          else
+            git commit -m "Build and publish updated FORM AI website"
+            git push origin main
+          fi
