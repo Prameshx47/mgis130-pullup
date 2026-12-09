@@ -1,5 +1,4 @@
 import { SampleRepDemo } from "./SampleRepDemo";
-import { KnowledgeQuiz } from "./KnowledgeQuiz";
 import { useEffect, useState } from "react";
 import { MovementGuide, movementGuides, type Movement } from "./MovementGuide";
 
@@ -184,7 +183,6 @@ export default function App() {
         <div className="hidden items-center gap-8 text-sm text-white/60 md:flex">
           <a className="transition hover:text-white" href="#method">The method</a>
           <a className="transition hover:text-white" href="#technique">Technique</a>
-          <a className="transition hover:text-white" href="#knowledge-check">Quick quiz</a>
           <a className="transition hover:text-white" href="#styles">Styles</a>
           <a className="transition hover:text-white" href="#program">Program</a>
           <a className="transition hover:text-white" href="#gate-2">Gate 2</a>
@@ -432,8 +430,6 @@ export default function App() {
           </p>
         </div>
       </section>
-
-      <KnowledgeQuiz />
 
       <section id="coach" className="bg-[#c9ff4a] px-5 py-24 text-[#0c0d0d] md:px-10 md:py-28">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[.85fr_1.15fr] lg:items-start">
